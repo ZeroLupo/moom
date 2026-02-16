@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moom - Screen Recorder</title>
+    <link rel="stylesheet" href="./style.css">
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#0f1a2b">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%230f1a2b'/><circle cx='50' cy='50' r='20' fill='%23e32636'/></svg>">
+    <script type="text/javascript">
+        (function(c,l,a,r,i,t,y){
+            c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+            t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+            y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+        })(window, document, "clarity", "script", "vb75i6qvmm");
+    </script>
+</head>
+<body>
+    <!-- Setup Screen -->
+    <div id="setup-screen" class="screen active">
+        <div class="setup-container">
+            <div class="logo">
+                <div class="logo-icon">
+                    <div class="martini-stripes">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                </div>
+                <h1>Moom</h1>
+                <p class="tagline">Screen recording, simplified.</p>
+            </div>
+
+            <div class="setup-grid">
+                <!-- Source Selection -->
+                <div class="setup-card">
+                    <h3>Screen Source</h3>
+                    <p class="hint">Choose what to record</p>
+                    <button id="select-screen-btn" class="source-btn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="2" y="3" width="20" height="14" rx="2"/>
+                            <path d="M8 21h8M12 17v4"/>
+                        </svg>
+                        <span>Select Screen</span>
+                    </button>
+                    <div id="screen-preview-container" class="preview-container hidden">
+                        <video id="screen-preview" muted playsinline></video>
+                        <span class="preview-label">Screen Ready</span>
+                    </div>
+                </div>
+
+                <!-- Webcam Settings -->
+                <div class="setup-card">
+                    <h3>Webcam</h3>
+                    <div class="toggle-row">
+                        <label class="toggle">
+                            <input type="checkbox" id="webcam-toggle" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                        <span>Enable webcam overlay</span>
+                    </div>
+                    <div id="webcam-settings" class="sub-settings">
+                        <label>Camera</label>
+                        <select id="webcam-select"></select>
+                        <label>Size</label>
+                        <input type="range" id="webcam-size" min="80" max="250" value="150">
+                        <div class="webcam-preview-wrapper">
+                            <div id="webcam-preview-circle" class="webcam-circle">
+                                <video id="webcam-preview" muted playsinline></video>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Audio Settings -->
+                <div class="setup-card">
+                    <h3>Audio</h3>
+                    <div class="audio-section">
+                        <label>Microphone</label>
+                        <select id="mic-select"></select>
+                        <div class="audio-meter">
+                            <div id="mic-level" class="level-bar"></div>
+                        </div>
+                    </div>
+                    <div class="toggle-row">
+                        <label class="toggle">
+                            <input type="checkbox" id="system-audio-toggle" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                        <span>Capture tab audio</span>
+                    </div>
+                </div>
+
+                <!-- Quality Settings -->
+                <div class="setup-card">
+                    <h3>Quality</h3>
+                    <label>Resolution</label>
+                    <select id="resolution-select">
+                        <option value="source">Source (Recommended)</option>
+                        <option value="1080">1080p</option>
+                        <option value="720">720p</option>
+                    </select>
+                    <label>Frame Rate</label>
+                    <select id="fps-select">
+                        <option value="30">30 fps (Recommended)</option>
+                        <option value="60">60 fps</option>
+                        <option value="24">24 fps</option>
+                    </select>
+                </div>
+            </div>
+
+            <button id="start-recording-btn" class="primary-btn" disabled>
+                <span class="btn-content">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <circle cx="12" cy="12" r="10"/>
+                    </svg>
+                    Start Recording
+                </span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Recording Screen -->
+    <div id="recording-screen" class="screen">
+        <!-- Canvas where composited video is rendered (hidden, used for recording) -->
+        <canvas id="composite-canvas"></canvas>
+
+        <!-- Live preview of what's being recorded -->
+        <div id="recording-preview-container">
+            <video id="recording-screen-preview" muted playsinline></video>
+            <div id="draggable-webcam" class="webcam-overlay">
+                <div class="webcam-ring">
+                    <video id="recording-webcam-preview" muted playsinline></video>
+                </div>
+            </div>
+        </div>
+
+        <!-- Floating Controls (outside recording area) -->
+        <div id="floating-controls">
+            <div class="controls-inner">
+                <div class="martini-stripe-bar"></div>
+                <div class="control-group">
+                    <div id="recording-indicator">
+                        <span class="rec-dot"></span>
+                        <span id="recording-time">00:00</span>
+                    </div>
+                    <button id="pause-btn" class="control-btn" title="Pause">
+                        <svg class="pause-icon" viewBox="0 0 24 24" fill="currentColor">
+                            <rect x="6" y="4" width="4" height="16"/>
+                            <rect x="14" y="4" width="4" height="16"/>
+                        </svg>
+                        <svg class="resume-icon hidden" viewBox="0 0 24 24" fill="currentColor">
+                            <polygon points="5,3 19,12 5,21"/>
+                        </svg>
+                    </button>
+                    <button id="stop-btn" class="control-btn stop" title="Stop Recording">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <rect x="4" y="4" width="16" height="16" rx="2"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Trim Screen -->
+    <div id="trim-screen" class="screen">
+        <div class="trim-container">
+            <h2>Trim Your Recording</h2>
+
+            <div class="video-preview-wrapper">
+                <video id="trim-video" playsinline></video>
+                <div class="video-controls">
+                    <button id="trim-play-btn" class="control-btn">
+                        <svg class="play-icon" viewBox="0 0 24 24" fill="currentColor">
+                            <polygon points="5,3 19,12 5,21"/>
+                        </svg>
+                        <svg class="pause-icon hidden" viewBox="0 0 24 24" fill="currentColor">
+                            <rect x="6" y="4" width="4" height="16"/>
+                            <rect x="14" y="4" width="4" height="16"/>
+                        </svg>
+                    </button>
+                    <span id="trim-current-time">00:00</span>
+                    <span>/</span>
+                    <span id="trim-duration">00:00</span>
+                    <div class="controls-spacer"></div>
+                    <button id="split-btn" class="control-btn" title="Split at playhead (cut section)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="6" cy="6" r="3"/>
+                            <circle cx="6" cy="18" r="3"/>
+                            <line x1="20" y1="4" x2="8.12" y2="15.88"/>
+                            <line x1="14.47" y1="14.48" x2="20" y2="20"/>
+                            <line x1="8.12" y1="8.12" x2="12" y2="12"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="timeline-container">
+                <div id="timeline">
+                    <div id="timeline-thumbnails"></div>
+                    <div id="timeline-progress"></div>
+                    <div id="segment-overlays"></div>
+                    <div id="split-markers"></div>
+                    <div id="trim-start-handle" class="trim-handle start">
+                        <div class="handle-bar"></div>
+                    </div>
+                    <div id="trim-end-handle" class="trim-handle end">
+                        <div class="handle-bar"></div>
+                    </div>
+                    <div id="playhead"></div>
+                </div>
+                <div id="segment-bar" class="segment-bar"></div>
+                <div class="trim-times">
+                    <span id="trim-start-time">00:00</span>
+                    <span id="trim-end-time">00:00</span>
+                </div>
+            </div>
+
+            <div class="trim-actions">
+                <button id="skip-trim-btn" class="secondary-btn">Skip Trim</button>
+                <button id="clear-cuts-btn" class="secondary-btn hidden">Clear Cuts</button>
+                <button id="apply-trim-btn" class="primary-btn">
+                    <span class="btn-content">Export Video</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Export Screen -->
+    <div id="export-screen" class="screen">
+        <div class="export-container">
+            <div class="export-progress">
+                <div class="logo-icon spinning">
+                    <div class="martini-stripes">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                </div>
+                <h2 id="export-status">Processing...</h2>
+                <div class="progress-bar">
+                    <div id="export-progress-fill" class="progress-fill"></div>
+                </div>
+                <span id="export-progress-text">0%</span>
+            </div>
+
+            <div id="export-complete" class="hidden">
+                <svg class="checkmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                    <polyline points="20,6 9,17 4,12"/>
+                </svg>
+                <h2>Recording Complete!</h2>
+                <p id="export-file-info"></p>
+                <button id="download-btn" class="primary-btn">
+                    <span class="btn-content">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="7,10 12,15 17,10"/>
+                            <line x1="12" y1="15" x2="12" y2="3"/>
+                        </svg>
+                        Download MP4
+                    </span>
+                </button>
+                <button id="new-recording-btn" class="secondary-btn">New Recording</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="./js/audio-mixer.js"></script>
+    <script src="./js/capture.js"></script>
+    <script src="./js/compositor.js"></script>
+    <script src="./js/recorder.js"></script>
+    <script src="./js/trimmer.js"></script>
+    <script src="./js/exporter.js"></script>
+    <script src="./js/app.js"></script>
+
+    <!-- Service Worker Registration -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(registration => {
+                        console.log('ServiceWorker registered:', registration.scope);
+                    })
+                    .catch(error => {
+                        console.log('ServiceWorker registration failed:', error);
+                    });
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+    "name": "Moom",
+    "short_name": "Moom",
+    "description": "Screen recording, simplified. Capture your screen with webcam overlay, audio, and trimming.",
+    "start_url": "./",
+    "display": "standalone",
+    "background_color": "#0f1a2b",
+    "theme_color": "#0f1a2b",
+    "orientation": "landscape",
+    "icons": [
+        {
+            "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect fill='%230f1a2b' width='512' height='512' rx='96'/><rect fill='%230f1a2b' x='156' y='180' width='200' height='32' rx='16'/><rect fill='%2300b4e6' x='156' y='240' width='200' height='32' rx='16'/><rect fill='%23e32636' x='156' y='300' width='200' height='32' rx='16'/></svg>",
+            "sizes": "512x512",
+            "type": "image/svg+xml",
+            "purpose": "any maskable"
+        }
+    ],
+    "categories": ["productivity", "utilities"],
+    "screenshots": [],
+    "related_applications": [],
+    "prefer_related_applications": false
+}
